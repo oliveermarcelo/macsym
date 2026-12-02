@@ -172,6 +172,11 @@ writeFileSync(
         diagnostico: 'node diagnostico.js',
       },
       dependencies,
+      // As correções de segurança de dependências indiretas (qs, body-parser,
+      // proxy-addr) valem também no servidor: o npm install de produção não
+      // usa o lockfile da raiz, então sem isto ele poderia resolver uma versão
+      // vulnerável.
+      ...(raiz.overrides ? { overrides: raiz.overrides } : {}),
     },
     null,
     2,

@@ -39,7 +39,18 @@ export function createApp(): express.Express {
   app.disable('x-powered-by');
   // Passenger/nginx (Hostinger) põe X-Forwarded-For e X-Forwarded-Proto; sem
   // isto, todo cliente apareceria com o IP do proxy no rate limiting.
-  if (config.trustProxy) app.set('trust proxy', true);
+  /*
+   * Confia SÓ em proxies da rede local (o nginx do compose, o Passenger da
+   * Hostinger), nunca no cabeçalho inteiro.
+   *
+   * `trust proxy = true` fazia o Express pegar o endereço MAIS À ESQUERDA do
+   * X-Forwarded-For — e esse é justamente o que o visitante escreve. Bastava
+   * mandar `X-Forwarded-For: 1.2.3.4` com um número diferente a cada tentativa
+   * para o limite de 25 falhas por IP no login nunca disparar. Com a lista de
+   * redes confiáveis, o Express descarta o que vier antes do último salto de
+   * rede local e usa o IP real de quem conectou no proxy.
+   */
+  if (config.trustProxy) app.set('trust proxy', 'loopback, linklocal, uniquelocal');
 
   // Equivale ao mod_deflate: comprime HTML, CSS, JS e JSON.
   app.use(compression());

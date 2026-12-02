@@ -124,6 +124,38 @@ A renovação é um cron chamando o mesmo `certbot renew` e um
 
 ---
 
+## Segurança da VPS (o que está aplicado)
+
+Configurado em 02/12/2026. Os arquivos de produção ficam **fora do git**
+(listados em `.git/info/exclude`), então `git pull` não os toca:
+
+- `compose.override.yml`: porta 443, certificados, logs com rotação,
+  `no-new-privileges` nos três serviços e `cap_drop: ALL` na aplicação.
+- `docker/nginx.prod.conf` + `docker/proxy-app.inc`: HTTPS, HSTS, recusa de
+  acesso pelo IP, limite de requisições (login/cadastro: 10/min por IP;
+  pedidos: 20/min; resto: 20/s), bloqueio de arquivos ocultos e de varreduras
+  de WordPress/PHP. O `X-Forwarded-For` é **sobrescrito** com o IP real.
+- SSH só por chave (`/etc/ssh/sshd_config.d/00-hardening.conf`), fail2ban no
+  SSH, firewall (ufw) liberando só 22, 80 e 443.
+- Portainer só em `127.0.0.1:9443`. Para usar, abra um túnel e acesse
+  `https://localhost:9443`:
+
+```
+ssh -L 9443:127.0.0.1:9443 root@89.167.30.86
+```
+
+Atenção: porta publicada pelo Docker **passa por cima do ufw**. Nunca publique
+serviço interno como `"porta:porta"` — use `"127.0.0.1:porta:porta"`.
+
+### A aplicação roda sem root
+
+Desde que a imagem passou a usar `USER node`, o volume de fotos precisa
+pertencer ao usuário 1000. Numa VPS que já tinha fotos enviadas, rode uma vez:
+
+```bash
+docker run --rm -v macsym_midia:/m alpine chown -R 1000:1000 /m
+```
+
 ## Antes de vender
 
 Duas coisas travam o checkout e não são do servidor:

@@ -28,7 +28,13 @@ RUN npm install --omit=dev --no-audit --no-fund && npm cache clean --force
 # Fotos enviadas pelo painel. Fica FORA de public/ de propósito: a atualização
 # substitui a vitrine compilada inteira, e as fotos iriam junto. É volume no
 # compose — o que está aqui não existe em nenhum outro lugar.
-RUN mkdir -p /app/midia
+RUN mkdir -p /app/midia && chown node:node /app/midia
+
+# Sem root: se alguém um dia achar uma brecha no Node ou numa dependência, cai
+# num usuário que não escreve no código da aplicação nem instala nada — só na
+# pasta de fotos. O volume de fotos que já existia foi criado por root e
+# precisa de um `chown 1000:1000` uma vez (ver DEPLOY-VPS.md).
+USER node
 
 EXPOSE 8080
 CMD ["node", "app.js"]

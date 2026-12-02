@@ -14,9 +14,14 @@
   },
   "dependencies": {
     "bcryptjs": "^3.0.2",
-    "compression": "^1.8.1",
-    "express": "^4.21.2",
+    "compression": "^1.8.2",
+    "express": "^4.22.3",
     "mercadopago": "^3.4.0",
     "mysql2": "^3.15.3"
+  },
+  "overrides": {
+    "qs": "^6.16.2",
+    "body-parser": "^1.20.9",
+    "proxy-addr": "^2.0.8"
   }
 }

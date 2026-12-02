@@ -93,7 +93,40 @@ export function lerDataUrl(dataUrl: string): LeituraDeImagem {
     );
   }
 
+  if (!conteudoConfere(bytes, extensao)) {
+    return falhaAoLer('O arquivo não é uma imagem válida do formato informado.');
+  }
+
   return { erro: '', bytes, extensao };
+}
+
+/**
+ * Confere a assinatura binária ("magic bytes") do arquivo.
+ *
+ * O tipo do data URL é escrito por quem envia e não prova nada: um HTML, um
+ * SVG com script ou um executável chegariam como `image/png` do mesmo jeito.
+ * O arquivo é servido em /midia com o tipo da extensão e `nosniff`, então o
+ * navegador não o executaria — mas guardar no servidor só o que de fato é
+ * imagem fecha a porta antes, em vez de depender de cabeçalho.
+ */
+export function conteudoConfere(bytes: Buffer, extensao: string): boolean {
+  const inicia = (...sig: number[]): boolean => sig.every((b, i) => bytes[i] === b);
+  const ascii = (inicio: number, texto: string): boolean =>
+    bytes.subarray(inicio, inicio + texto.length).toString('latin1') === texto;
+  switch (extensao) {
+    case 'png':
+      return inicia(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a);
+    case 'jpg':
+      return inicia(0xff, 0xd8, 0xff);
+    case 'gif':
+      return ascii(0, 'GIF87a') || ascii(0, 'GIF89a');
+    case 'webp':
+      return ascii(0, 'RIFF') && ascii(8, 'WEBP');
+    case 'avif':
+      return ascii(4, 'ftyp') && (ascii(8, 'avif') || ascii(8, 'avis'));
+    default:
+      return false;
+  }
 }
 
 /**

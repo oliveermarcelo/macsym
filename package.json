@@ -35,9 +35,9 @@
     "@tailwindcss/vite": "^4.1.14",
     "@vitejs/plugin-react": "^5.0.4",
     "bcryptjs": "^3.0.2",
-    "compression": "^1.8.1",
+    "compression": "^1.8.2",
     "esbuild": "^0.25.0",
-    "express": "^4.21.2",
+    "express": "^4.22.3",
     "lucide-react": "^0.546.0",
     "mercadopago": "^3.4.0",
     "motion": "^12.23.24",
@@ -54,5 +54,10 @@
     "playwright": "^1.50.0",
     "typescript": "~5.8.2"
   },
-  "description": "Loja virtual e painel administrativo da Macsym Tecnologia Eletrônica (React + Node/Express + MySQL)."
+  "description": "Loja virtual e painel administrativo da Macsym Tecnologia Eletrônica (React + Node/Express + MySQL).",
+  "overrides": {
+    "qs": "^6.16.2",
+    "body-parser": "^1.20.9",
+    "proxy-addr": "^2.0.8"
+  }
 }
